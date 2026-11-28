@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invicta Power Services — Ops Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800;900&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/ops.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     LOADING SCREEN
+════════════════════════════════════════════ -->
+<div id="screen-loading">
+  <img src="IPS logo_transparent.png" alt="Invicta Power Services" class="loading-logo">
+  <div class="loading-spinner"></div>
+  <div class="loading-label" id="loading-label">Loading…</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     LOGIN SCREEN
+════════════════════════════════════════════ -->
+<div id="screen-login" style="display:none">
+  <div class="login-hero">
+    <img src="IPS logo_transparent.png" alt="Invicta Power Services" class="login-hero-logo">
+    <div class="login-hero-product">Badger Vision Ops</div>
+    <div class="login-hero-subtitle">Operations Dashboard — Authorized Staff Only</div>
+  </div>
+
+  <hr class="login-divider">
+
+  <div class="login-card">
+    <!-- Step 1: Phone -->
+    <div class="login-step" id="login-step1">
+      <label>Mobile Number</label>
+      <input type="tel" id="phone-input" placeholder="+1 (555) 000-0000" autocomplete="tel"
+             oninput="formatPhone(this)" onkeydown="if(event.key==='Enter'){sendOTP()}">
+      <div class="login-hint">Enter the mobile number associated with your account.</div>
+    </div>
+    <button class="btn-primary" id="btn-send-otp" onclick="sendOTP()">Send Verification Code</button>
+
+    <!-- Step 2: OTP (4-digit) -->
+    <div class="login-step login-step2" id="login-step2">
+      <label>Verification Code</label>
+      <div class="otp-row">
+        <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="otp-digit" id="otp0" autocomplete="one-time-code" oninput="otpNext(0)" onkeydown="otpBack(event,0)">
+        <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="otp-digit" id="otp1" oninput="otpNext(1)" onkeydown="otpBack(event,1)">
+        <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="otp-digit" id="otp2" oninput="otpNext(2)" onkeydown="otpBack(event,2)">
+        <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="otp-digit" id="otp3" oninput="otpNext(3)" onkeydown="otpBack(event,3)">
+      </div>
+      <div class="login-hint" id="otp-hint">A 4-digit code was sent to your mobile number.</div>
+    </div>
+    <button class="btn-primary hidden" id="btn-verify-otp" onclick="verifyOTP()">Verify &amp; Sign In</button>
+    <div class="login-error hidden" id="login-error"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     APP SHELL
+════════════════════════════════════════════ -->
+<div id="app-shell">
+
+<!-- DEMO BANNER — remove once live QB/API data is wired in -->
+<div class="demo-banner">⚠ Placeholder data — QuickBooks / API wiring TBD</div>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="topnav-inner">
+    <div class="nav-brand" onclick="navigate('overview')">
+      <img src="IPS logo_transparent.png" alt="IPS" class="nav-logo-img">
+      <span class="nav-title">Badger<span>Vision</span> <span class="ops-tag">OPS</span></span>
+    </div>
+    <div class="nav-links">
+      <span class="nav-link" id="nav-overview"  onclick="navigate('overview')">Overview</span>
+      <span class="nav-link" id="nav-schedule"  onclick="navigate('schedule')">Schedule</span>
+      <span class="nav-link" id="nav-tracker"   onclick="navigate('tracker')">Job Tracker</span>
+      <span class="nav-link" id="nav-execution" onclick="navigate('execution')">Execution</span>
+      <span class="nav-link" id="nav-areas"     onclick="navigate('areas')">Areas</span>
+      <span class="nav-link" id="nav-village"   onclick="navigate('village')">Billage</span>
+      <span class="nav-link" id="nav-workboard" onclick="navigate('workboard')">Workboard</span>
+    </div>
+    <div class="nav-right">
+      <span class="nav-user"><strong id="topnav-username"></strong></span>
+      <span class="role-badge">Admin</span>
+      <span class="nav-signout" onclick="signOut()">Sign Out</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════
+     OVERVIEW PAGE
+════════════════════════════════════════ -->
+<div class="page" id="page-overview">
+  <div class="page-body">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Overview</div>
+        <div class="page-sub">Invicta Power Services — Regional Operations</div>
+      </div>
+      <div class="chip" id="todayChip">—</div>
+    </div>
+    <div class="stat-row" style="grid-template-columns:repeat(4,1fr)">
+      <div class="stat-card">
+        <div class="stat-label">Total Jobs (R50)</div>
+        <div class="stat-value blue">204</div>
+        <div class="stat-meta">+12 from R49</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Nov Revenue</div>
+        <div class="stat-value green">$5,250</div>
+        <div class="stat-meta">of $200k goal</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Open Invoices</div>
+        <div class="stat-value amber">25</div>
+        <div class="stat-meta">Needs PO — FMCNA</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Jobs This Week</div>
+        <div class="stat-value red">7</div>
+        <div class="stat-meta">Scheduled</div>
+      </div>
+    </div>
+    <div class="goal-bar-wrap">
+      <span class="goal-label">Nov Goal</span>
+      <div class="goal-track"><div class="goal-fill" style="width:2.6%"></div></div>
+      <span class="goal-pct">2.6%</span>
+      <span class="goal-amt">$5,250 / $200,000</span>
+    </div>
+    <div class="ov-grid">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Jobs by Client</span>
+        </div>
+        <div class="card-body">
+          <div class="ov-list">
+            <div class="ov-item">
+              <span class="ov-item-label" style="color:var(--accent);font-weight:600">FMCNA</span>
+              <div class="ov-bar-wrap"><div class="ov-bar" style="width:72%;background:var(--accent)"></div></div>
+              <span class="ov-item-val">147 jobs</span>
+            </div>
+            <div class="ov-item">
+              <span class="ov-item-label" style="color:var(--purple);font-weight:600">Lumen</span>
+              <div class="ov-bar-wrap"><div class="ov-bar" style="width:38%;background:var(--purple)"></div></div>
+              <span class="ov-item-val">49 jobs</span>
+            </div>
+            <div class="ov-item">
+              <span class="ov-item-label" style="color:var(--fg3);font-weight:600">Other</span>
+              <div class="ov-bar-wrap"><div class="ov-bar" style="width:4%;background:var(--fg3)"></div></div>
+              <span class="ov-item-val">8 jobs</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">Status Breakdown</span></div>
+        <div class="card-body">
+          <div class="ov-list">
+            <div class="ov-item">
+              <span class="ov-item-label">Paid / Closed</span>
+              <div class="ov-bar-wrap"><div class="ov-bar" style="width:60%;background:var(--green)"></div></div>
+              <span class="ov-item-val">122 jobs</span>
+            </div>
+            <div class="ov-item">
+              <span class="ov-item-label">Needs PO</span>
+              <div class="ov-bar-wrap"><div class="ov-bar" style="width:25%;background:var(--accent)"></div></div>
+              <span class="ov-item-val">25 jobs</span>
+            </div>
+            <div class="ov-item">
+              <span class="ov-item-label">SP Complete</span>
+              <div class="ov-bar-wrap"><div class="ov-bar" style="width:18%;background:var(--purple)"></div></div>
+              <span class="ov-item-val">18 jobs</span>
+            </div>
+            <div class="ov-item">
+              <span class="ov-item-label">Open / Estimate</span>
+              <div class="ov-bar-wrap"><div class="ov-bar" style="width:9%;background:var(--amber)"></div></div>
+              <span class="ov-item-val">39 jobs</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">Recent Activity</span></div>
+        <div class="card-body" style="padding:10px 16px">
+          <div class="activity-list">
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--green)"></div>
+              <div class="activity-text"><strong>INV-02865</strong> — Jacksonville, FL 3107 marked Paid</div>
+              <div class="activity-time">2h ago</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--accent)"></div>
+              <div class="activity-text"><strong>R50</strong> uploaded — 204 jobs processed</div>
+              <div class="activity-time">Today</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--amber)"></div>
+              <div class="activity-text"><strong>PO-8810</strong> — Nashville, TN still needs PO</div>
+              <div class="activity-time">Nov 11</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--purple)"></div>
+              <div class="activity-text"><strong>INV-02775</strong> — Darren Miller contacted re: Garden City</div>
+              <div class="activity-time">Nov 11</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--green)"></div>
+              <div class="activity-text"><strong>PO-7801</strong> — Miami, FL Lumen Core 9 closed</div>
+              <div class="activity-time">Nov 10</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCHEDULE PAGE
+════════════════════════════════════════ -->
+<div class="page" id="page-schedule">
+  <div class="page-body">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Schedule</div>
+        <div class="page-sub">Upcoming jobs &amp; dispatch — Week of Nov 10, 2026</div>
+      </div>
+      <div class="chip">7 jobs this week</div>
+    </div>
+    <div class="sched-grid">
+      <div>
+        <div class="cal-mini">
+          <div class="cal-nav">
+            <button class="cal-nav-btn">‹</button>
+            <span class="cal-month">November 2026</span>
+            <button class="cal-nav-btn">›</button>
+          </div>
+          <div class="cal-grid">
+            <div class="cal-dow">S</div><div class="cal-dow">M</div><div class="cal-dow">T</div>
+            <div class="cal-dow">W</div><div class="cal-dow">T</div><div class="cal-dow">F</div><div class="cal-dow">S</div>
+            <div class="cal-day empty"></div><div class="cal-day empty"></div><div class="cal-day empty"></div>
+            <div class="cal-day empty"></div><div class="cal-day empty"></div><div class="cal-day empty"></div>
+            <div class="cal-day">1</div>
+            <div class="cal-day">2</div><div class="cal-day has-jobs">3</div>
+            <div class="cal-day has-jobs">4</div><div class="cal-day">5</div>
+            <div class="cal-day has-jobs">6</div><div class="cal-day">7</div><div class="cal-day">8</div>
+            <div class="cal-day">9</div><div class="cal-day has-jobs">10</div>
+            <div class="cal-day has-jobs">11</div><div class="cal-day today">12</div>
+            <div class="cal-day has-jobs">13</div><div class="cal-day has-jobs">14</div>
+            <div class="cal-day">15</div><div class="cal-day">16</div>
+            <div class="cal-day">17</div><div class="cal-day">18</div><div class="cal-day">19</div>
+            <div class="cal-day has-jobs">20</div><div class="cal-day">21</div>
+            <div class="cal-day">22</div><div class="cal-day">23</div>
+            <div class="cal-day">24</div><div class="cal-day">25</div><div class="cal-day">26</div>
+            <div class="cal-day">27</div><div class="cal-day">28</div>
+            <div class="cal-day">29</div><div class="cal-day">30</div>
+          </div>
+        </div>
+        <div class="oncall-card">
+          <div class="oncall-title">Techs On-Call</div>
+          <div class="oncall-list">
+            <div class="oncall-row"><span class="oncall-dot" style="background:var(--green)"></span> <strong>M. Rivera</strong><span class="oncall-meta">Florida</span></div>
+            <div class="oncall-row"><span class="oncall-dot" style="background:var(--green)"></span> <strong>D. Patel</strong><span class="oncall-meta">Alabama / GA</span></div>
+            <div class="oncall-row"><span class="oncall-dot" style="background:var(--amber)"></span> <strong>T. Nguyen</strong><span class="oncall-meta">On Route</span></div>
+            <div class="oncall-row"><span class="oncall-dot" style="background:var(--fg3)"></span> <strong>C. Brooks</strong><span class="oncall-meta">Off Today</span></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="sched-jobs">
+          <div class="sched-day-label">Today — Thu Nov 12</div>
+          <div class="sched-card" onclick="openJobDetail('02913')">
+            <div class="sched-time-col"><div class="sched-time">8:00</div><div class="sched-ampm">AM</div></div>
+            <div class="sched-stripe" style="background:var(--accent)"></div>
+            <div class="sched-info">
+              <div class="sched-proj">Fitchburg, WI — FMCNA PM2</div>
+              <div class="sched-meta">INV-02913 · Preventive Maintenance</div>
+              <div class="sched-badges"><span class="badge in-progress">In Progress</span><span class="badge needs-po">Needs PO</span></div>
+            </div>
+            <div class="sched-right"><div class="sched-tech">M. Rivera</div></div>
+          </div>
+          <div class="sched-card" onclick="openJobDetail('02915')">
+            <div class="sched-time-col"><div class="sched-time">10:30</div><div class="sched-ampm">AM</div></div>
+            <div class="sched-stripe" style="background:var(--purple)"></div>
+            <div class="sched-info">
+              <div class="sched-proj">Miami, FL — FMCNA 10.30</div>
+              <div class="sched-meta">INV-02915 · Site Visit</div>
+              <div class="sched-badges"><span class="badge scheduled">Scheduled</span></div>
+            </div>
+            <div class="sched-right"><div class="sched-tech">T. Nguyen</div></div>
+          </div>
+          <div class="sched-day-label" style="margin-top:16px">Tomorrow — Fri Nov 13</div>
+          <div class="sched-card" onclick="openJobDetail('2450')">
+            <div class="sched-time-col"><div class="sched-time">7:00</div><div class="sched-ampm">AM</div></div>
+            <div class="sched-stripe" style="background:var(--purple)"></div>
+            <div class="sched-info">
+              <div class="sched-proj">Dalton, MA — Lumen 10/2</div>
+              <div class="sched-meta">PO-2450 · Generator Service</div>
+              <div class="sched-badges"><span class="badge needs-po">P.O. to SP</span></div>
+            </div>
+            <div class="sched-right"><div class="sched-tech">D. Patel</div></div>
+          </div>
+          <div class="sched-card" onclick="openJobDetail('02916')">
+            <div class="sched-time-col"><div class="sched-time">9:00</div><div class="sched-ampm">AM</div></div>
+            <div class="sched-stripe" style="background:var(--accent)"></div>
+            <div class="sched-info">
+              <div class="sched-proj">Altamonte Springs, FL — FMCNA</div>
+              <div class="sched-meta">INV-02916 · PM Inspection</div>
+              <div class="sched-badges"><span class="badge needs-po">Needs PO</span></div>
+            </div>
+            <div class="sched-right"><div class="sched-tech">M. Rivera</div></div>
+          </div>
+          <div class="sched-day-label" style="margin-top:16px">Mon Nov 16 – Fri Nov 20</div>
+          <div class="sched-card" onclick="openJobDetail('2533')">
+            <div class="sched-time-col"><div class="sched-time">8:00</div><div class="sched-ampm">AM</div></div>
+            <div class="sched-stripe" style="background:var(--amber)"></div>
+            <div class="sched-info">
+              <div class="sched-proj">Saint Augustine, FL — FMCNA 11.17</div>
+              <div class="sched-meta">PO-2533 · Site Estimate</div>
+              <div class="sched-badges"><span class="badge open">Open</span></div>
+            </div>
+            <div class="sched-right"><div class="sched-tech">M. Rivera</div></div>
+          </div>
+          <div class="sched-card" onclick="openJobDetail('2535')">
+            <div class="sched-time-col"><div class="sched-time">TBD</div><div class="sched-ampm">&nbsp;</div></div>
+            <div class="sched-stripe" style="background:var(--purple)"></div>
+            <div class="sched-info">
+              <div class="sched-proj">Navasota, TX — Lumen</div>
+              <div class="sched-meta">PO-2535 · Service Call</div>
+              <div class="sched-badges"><span class="badge needs-po">P.O. to SP</span></div>
+            </div>
+            <div class="sched-right"><div class="sched-tech">D. Patel</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     JOB TRACKER PAGE
+════════════════════════════════════════ -->
+<div class="page" id="page-tracker">
+  <div class="page-body">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Job Tracker</div>
+        <div class="page-sub">FMCNA &amp; Lumen accounts — grouped by QB tag</div>
+      </div>
+      <div class="chip">Report 50 · Nov 2026</div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="stat-label">Total Jobs</div>
+        <div class="stat-value blue" id="tkStatTotal">—</div>
+        <div class="stat-meta">R50 snapshot</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">🔴 Red (Stale)</div>
+        <div class="stat-value red" id="tkStatRed">—</div>
+        <div class="stat-meta">2+ weeks in tag</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">🟡 Yellow (Aging)</div>
+        <div class="stat-value amber" id="tkStatYellow">—</div>
+        <div class="stat-meta">1–2 weeks in tag</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">🟢 Green (Fresh)</div>
+        <div class="stat-value green" id="tkStatGreen">—</div>
+        <div class="stat-meta">Under 1 week</div>
+      </div>
+    </div>
+
+    <!-- NEEDS ACTION callout -->
+    <div id="needsActionBox" style="margin-bottom:16px"></div>
+
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="trackerSearch" placeholder="Search project, PO, invoice…" oninput="renderTracker()">
+      </div>
+      <button class="filter-btn active" onclick="setTrackerFilter('all',this)">All Tags</button>
+      <button class="filter-btn" onclick="setTrackerFilter('FMCNA',this)">FMCNA</button>
+      <button class="filter-btn" onclick="setTrackerFilter('Lumen',this)">Lumen</button>
+      <button class="filter-btn" onclick="setTrackerFilter('red',this)">🔴 Red</button>
+      <button class="filter-btn" onclick="setTrackerFilter('yellow',this)">🟡 Yellow</button>
+      <span class="toolbar-count" id="trackerCount"></span>
+    </div>
+    <div id="trackerGrouped"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     EXECUTION PAGE
+════════════════════════════════════════ -->
+<div class="page" id="page-execution">
+  <div class="page-body">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Execution</div>
+        <div class="page-sub">Billing goals, year-to-date performance &amp; active work</div>
+      </div>
+      <div class="chip">2026</div>
+    </div>
+
+    <!-- ── YTD + MONTHLY GOAL SECTION ── -->
+    <div class="exec-goal-grid">
+      <!-- YTD Card -->
+      <div class="exec-goal-card" style="--goal-stripe:linear-gradient(90deg,var(--accent),var(--purple))">
+        <div class="exec-goal-label">Year-to-Date Revenue</div>
+        <div class="exec-goal-figures">
+          <div>
+            <div class="exec-goal-amount" style="color:var(--accent)" id="ytdAmount">$1,823,300</div>
+            <div class="exec-goal-of">of <strong>$2,400,000</strong> annual goal</div>
+          </div>
+          <div class="exec-goal-pct-col">
+            <div class="exec-goal-pct" id="ytdPct">76%</div>
+            <div class="exec-goal-pct-label">complete</div>
+          </div>
+        </div>
+        <div class="exec-goal-track">
+          <div id="ytdBar" class="exec-goal-fill" style="background:linear-gradient(90deg,var(--accent),var(--purple));width:76%"></div>
+        </div>
+        <div class="exec-goal-scale"><span>$0</span><span>$2.4M</span></div>
+      </div>
+
+      <!-- Monthly Goal Card -->
+      <div class="exec-goal-card" style="--goal-stripe:var(--green)">
+        <div class="exec-goal-label">November 2026 Goal</div>
+        <div class="exec-goal-figures">
+          <div>
+            <div class="exec-goal-amount" style="color:var(--green)" id="novAmount">$142,000</div>
+            <div class="exec-goal-of">of <strong>$200,000</strong> monthly goal</div>
+          </div>
+          <div class="exec-goal-pct-col">
+            <div class="exec-goal-pct" id="novPct">71%</div>
+            <div class="exec-goal-pct-label">this month</div>
+          </div>
+        </div>
+        <div class="exec-goal-track">
+          <div id="novBar" class="exec-goal-fill" style="background:var(--green);width:71%"></div>
+        </div>
+        <div class="exec-goal-scale"><span>$0</span><span>$200k</span></div>
+      </div>
+    </div>
+
+    <!-- ── ACTIVE WORK METRICS ── -->
+    <div class="exec-row">
+      <div class="exec-metric">
+        <div class="exec-metric-label">Jobs In Progress</div>
+        <div class="exec-metric-val" style="color:var(--amber)">4</div>
+        <div class="exec-metric-sub">Techs on site today</div>
+      </div>
+      <div class="exec-metric">
+        <div class="exec-metric-label">Invoices to Send</div>
+        <div class="exec-metric-val" style="color:var(--accent)">11</div>
+        <div class="exec-metric-sub">SP Complete → needs invoice</div>
+      </div>
+      <div class="exec-metric">
+        <div class="exec-metric-label">POs Pending</div>
+        <div class="exec-metric-val" style="color:var(--red)">25</div>
+        <div class="exec-metric-sub">$63,461 outstanding</div>
+      </div>
+      <div class="exec-metric">
+        <div class="exec-metric-label">Estimates Out</div>
+        <div class="exec-metric-val" style="color:var(--purple)">5</div>
+        <div class="exec-metric-sub">Awaiting approval</div>
+      </div>
+    </div>
+
+    <!-- ── MONTHLY BREAKDOWN ── -->
+    <div class="month-breakdown-card">
+      <div class="month-breakdown-head">
+        <div>
+          <div class="month-breakdown-title">Monthly Breakdown — 2026</div>
+          <div class="month-breakdown-sub">Click any month to see invoices</div>
+        </div>
+        <div class="month-breakdown-goal">Goal: <span>$200k/mo</span></div>
+      </div>
+
+      <!-- Month tab pills -->
+      <div class="month-tab-bar" id="monthTabBar">
+        <!-- JS rendered -->
+      </div>
+
+      <!-- Month detail panel -->
+      <div id="monthDetailPanel" class="month-detail-panel">
+        <!-- JS rendered -->
+      </div>
+    </div>
+
+    <!-- ── INVOICING PIPELINE ── -->
+    <div class="pipeline-hero">
+      <div class="pipeline-hero-left">
+        <div class="pipeline-hero-label">Invoicing Pipeline</div>
+        <div class="pipeline-hero-amount" id="heroAmountExec">—</div>
+        <div class="pipeline-hero-sub" id="heroSubExec">Follow-up tracker — sub vendors &amp; client contacts</div>
+      </div>
+      <div class="pipeline-hero-badges" id="heroBadgesExec"></div>
+    </div>
+
+    <div class="pipeline-kpis" id="pipelineKpisExec"></div>
+
+    <div class="pipeline-cols">
+      <!-- Col 1: Needs Invoice (chase sub) -->
+      <div class="pipeline-col">
+        <div class="pipeline-col-header pipeline-col-header-amber">
+          <div class="pipeline-col-dot pipeline-col-dot-amber"></div>
+          <span class="pipeline-col-title pipeline-col-title-amber">Needs Invoice</span>
+          <span class="pipeline-col-count" id="col1CountExec">—</span>
+        </div>
+        <div class="pipeline-col-hint">Waiting on <strong>sub vendor</strong> to send their invoice</div>
+        <div class="pipeline-col-body" id="col1CardsExec"></div>
+      </div>
+
+      <!-- Col 2: Client Action (chase client) -->
+      <div class="pipeline-col">
+        <div class="pipeline-col-header pipeline-col-header-red">
+          <div class="pipeline-col-dot pipeline-col-dot-red"></div>
+          <span class="pipeline-col-title pipeline-col-title-red">Client Action</span>
+          <span class="pipeline-col-count" id="col2CountExec">—</span>
+        </div>
+        <div class="pipeline-col-hint">Waiting on <strong>client</strong> for PO or invoice approval</div>
+        <div class="pipeline-col-body" id="col2CardsExec"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     AREAS PAGE
+════════════════════════════════════════ -->
+<div class="page" id="page-areas">
+  <div class="page-body">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Areas</div>
+        <div class="page-sub">Region breakdown by area manager — FMCNA &amp; Lumen</div>
+      </div>
+      <div class="chip">Nov 2026</div>
+    </div>
+
+    <div id="areasContainer"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     BILLAGE PAGE (sub-contractor reconciliation)
+════════════════════════════════════════ -->
+<div class="page" id="page-village">
+  <div class="page-body">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Billage</div>
+        <div class="page-sub">Sub-contractor billing reconciliation — cost vs. billed tracking</div>
+      </div>
+      <div class="chip">Statement 10.20</div>
+    </div>
+
+    <!-- Vendor statement totals -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-head">
+        <span class="card-title">Vendor Statement Totals</span>
+        <span class="card-badge">9 Vendors</span>
+      </div>
+      <div class="card-body" style="padding:0">
+        <div id="vendorBars" class="vendor-bars"></div>
+      </div>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="ve-filter-bar">
+      <input id="veSearch" type="search" placeholder="Search project or vendor…" oninput="renderVillageJobs()" class="ve-input" style="flex:1;min-width:200px">
+      <select id="veVendor" onchange="renderVillageJobs()" class="ve-input">
+        <option value="">All Vendors</option>
+      </select>
+      <select id="veClient" onchange="renderVillageJobs()" class="ve-input">
+        <option value="">All Clients</option>
+      </select>
+      <span id="veCount" class="ve-count"></span>
+    </div>
+
+    <!-- Summary row -->
+    <div class="stat-row" id="veSummaryRow" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px"></div>
+
+    <!-- Jobs table -->
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">Job Reconciliation</span>
+        <span class="card-head-note">Sub Cost → Billed → Profit · Date &amp; Invoice attach per row</span>
+      </div>
+      <div id="veSaveStatus" class="ve-save-status"></div>
+      <div class="card-body" style="padding:0;overflow-x:auto">
+        <table id="veTable" class="ve-table">
+          <thead>
+            <tr>
+              <th style="text-align:left;padding-left:16px">Project</th>
+              <th style="text-align:left">Vendor</th>
+              <th style="text-align:right">Sub Cost</th>
+              <th style="text-align:right">Billed</th>
+              <th style="text-align:right">Profit</th>
+              <th style="text-align:right">Markup</th>
+              <th style="text-align:center">IPS Inv</th>
+              <th style="text-align:center">IPS Date</th>
+              <th style="text-align:center">Sub Invoice</th>
+            </tr>
+          </thead>
+          <tbody id="veTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PDF viewer modal -->
+    <div id="veModal" class="ve-modal">
+      <div class="ve-modal-box">
+        <div class="ve-modal-bar">
+          <span id="veModalTitle"></span>
+          <div style="display:flex;gap:8px">
+            <a id="veModalDownload" href="#" download class="ve-modal-dl">Download</a>
+            <button onclick="closeVeModal()" class="ve-modal-close">✕ Close</button>
+          </div>
+        </div>
+        <iframe id="veModalFrame" src="" title="Sub invoice"></iframe>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     WORKBOARD PAGE
+════════════════════════════════════════ -->
+<div class="page" id="page-workboard">
+  <div class="page-body">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Workboard</div>
+        <div class="page-sub">FMCNA — Invoice Needs Adjusted · PO chase tracker</div>
+      </div>
+    </div>
+
+    <div class="wb-toolbar">
+      <div class="wb-tabs">
+        <button id="wb-tab-all"   onclick="setWbClient('all')"   class="wb-tab wb-tab-active">All</button>
+        <button id="wb-tab-FMCNA" onclick="setWbClient('FMCNA')" class="wb-tab">FMCNA</button>
+        <button id="wb-tab-Lumen" onclick="setWbClient('Lumen')" class="wb-tab">Lumen</button>
+      </div>
+      <input id="wb-search" type="search" placeholder="Search site or contact…" oninput="renderWorkboard()" class="wb-search">
+      <div id="wb-total" class="wb-total"></div>
+    </div>
+
+    <div id="wb-groups"></div>
+    <div id="wb-no-contact" style="margin-top:24px"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     JOB DETAIL PAGE
+════════════════════════════════════════ -->
+<div class="page" id="page-detail">
+  <div class="detail-header">
+    <div class="detail-header-inner">
+      <div class="detail-back" id="detailBack" onclick="closeDetail()">← Back</div>
+      <div class="detail-title" id="detailTitle">—</div>
+      <div class="detail-addr" id="detailAddr">—</div>
+      <div class="detail-badges" id="detailBadges"></div>
+    </div>
+  </div>
+  <div class="detail-panels" id="detailPanels"></div>
+  <div class="detail-notes">
+    <div class="card">
+      <div class="card-head"><span class="card-title">Job Timeline</span></div>
+      <div class="card-body" style="padding:0 16px">
+        <div class="timeline" id="detailTimeline"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /app-shell -->
+
+<script src="j2auth.js"></script>
+<script src="scripts/data.js"></script>
+<script src="scripts/app.js"></script>
+<script src="scripts/tracker.js"></script>
+<script src="scripts/areas.js"></script>
+<script src="scripts/execution.js"></script>
+<script src="scripts/billage.js"></script>
+<script src="scripts/workboard.js"></script>
+</body>
+</html>
