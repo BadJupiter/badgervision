@@ -34,9 +34,26 @@ to a no-op per the j2auth per-app policy.
 
 ## Data
 
-Everything rendered today comes from `scripts/data.js` — placeholder demo data
-copied from the prototype (the yellow banner says so). Wiring QuickBooks / API
-data means replacing those arrays while keeping their shapes.
+Two sources, one set of shapes:
+
+- **Live**: after sign-in, `scripts/live.js` fetches `/ips/ops/dataset` from
+  the API (admin-gated; served from the server's QBO graph mirror — see
+  v2-server's `QBO.md`) and swaps the contents of the `data.js` arrays in
+  place, so every renderer works unchanged. The banner shows the last QBO
+  sync time plus a "Sync from QuickBooks" button (`POST /ips/ops/sync`,
+  server rate-limited).
+- **Fallback**: if the fetch fails (API down, not admin, QBO not connected)
+  the `scripts/data.js` placeholder arrays stay and the banner says so.
+
+Overview + Execution goal cards render from the dataset's `summary`;
+Tracker/pipeline group by live Job Status values. `daysInTag` is days in the
+current Job Status as observed by the server's sync (QBO keeps no history),
+so it accrues from first sync. Still placeholder: Schedule, Areas, Billage's
+sub-cost side (needs Bills mirrored), Workboard, and the Execution
+"active work" metrics row.
+
+`ops/sample data/` holds real QBO exports and is gitignored — committing it
+would publish financials on the public Pages site.
 
 Billage per-row persistence: IPS dates save to `localStorage` (this browser
 only) and attached sub-invoice PDFs are held as object URLs for the session

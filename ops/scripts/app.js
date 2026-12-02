@@ -164,7 +164,7 @@ function hasOpsAccess() {
   return roles.includes('admin');
 }
 
-function enterApp() {
+async function enterApp() {
   const name = userProfile?.user?.name || userProfile?.user?.mobile || '';
   document.getElementById('topnav-username').textContent = name;
 
@@ -174,9 +174,15 @@ function enterApp() {
 
   showScreen('app');
 
+  // Live data first (scripts/live.js): on success it swaps the data.js
+  // placeholder arrays in place; on any failure the placeholders stay and
+  // the banner says so. Either way the renders below see a full dataset.
+  await fetchOpsDataset();
+
   // Initial render (same boot order as the prototype)
   navigate('overview', false);
   history.replaceState({ page: 'overview' }, '', '?page=overview');
+  renderOverview();
   renderTracker();
   initExecution();
 }
@@ -325,7 +331,7 @@ function openJobDetail(num, push = true) {
   const tl = [
     {dot: 'var(--accent)', event: `Tag: ${job.qbTag}`, detail: `${job.daysInTag} days in this tag`, when: 'Current'},
     {dot: 'var(--fg3)', event: 'Work Completed / SP Assigned', detail: `Tech: ${job.tech || '—'}`, when: 'Service date'},
-    {dot: 'var(--fg3)', event: 'Job Created in QB', detail: `${job.type} — ${job.num}`, when: 'Entry date'},
+    {dot: 'var(--fg3)', event: 'Job Created in QB', detail: `${job.type} — ${job.num}`, when: job.txnDate || 'Entry date'},
   ];
   document.getElementById('detailTimeline').innerHTML = tl.map((t, i) => `
     <div class="timeline-item">

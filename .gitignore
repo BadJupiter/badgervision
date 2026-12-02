@@ -1,2 +1,6 @@
 # Local dev config — do not commit
 local.json
+
+# Real QBO exports — financial data; committing would publish it on the
+# public Pages site (everything in the repo is served at the site URL)
+ops/sample data/

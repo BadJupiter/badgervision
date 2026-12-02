@@ -864,3 +864,23 @@ select.ve-input { cursor: pointer; }
 .timeline-event { font-weight: 600; font-size: 13px; }
 .timeline-detail { font-size: 12px; color: var(--fg2); margin-top: 2px; }
 .timeline-when { font-family: 'IBM Plex Sans', monospace; font-size: 11px; color: var(--fg3); white-space: nowrap; margin-top: 2px; }
+
+/* ── stub chip: marks widgets still showing placeholder data even when the
+   rest of the app is live from QuickBooks. Remove each chip as its section
+   gets wired (Schedule, Areas, Billage, Workboard, exec active-work row,
+   detail timeline). ── */
+.stub-chip {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 2px 9px;
+  border: 1px dashed var(--amber);
+  border-radius: 999px;
+  color: var(--amber);
+  background: transparent;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: 2px;
+  white-space: nowrap;
+}

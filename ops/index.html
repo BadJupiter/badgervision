@@ -65,7 +65,7 @@
 <div id="app-shell">
 
 <!-- DEMO BANNER — remove once live QB/API data is wired in -->
-<div class="demo-banner">⚠ Placeholder data — QuickBooks / API wiring TBD</div>
+<div class="demo-banner" id="dataBanner">⚠ Placeholder data — QuickBooks / API wiring TBD</div>
 
 <!-- TOP NAV -->
 <nav class="topnav">
@@ -104,32 +104,32 @@
       <div class="chip" id="todayChip">—</div>
     </div>
     <div class="stat-row" style="grid-template-columns:repeat(4,1fr)">
-      <div class="stat-card">
+      <div class="stat-card" id="ovCard1">
         <div class="stat-label">Total Jobs (R50)</div>
         <div class="stat-value blue">204</div>
         <div class="stat-meta">+12 from R49</div>
       </div>
-      <div class="stat-card">
+      <div class="stat-card" id="ovCard2">
         <div class="stat-label">Nov Revenue</div>
         <div class="stat-value green">$5,250</div>
         <div class="stat-meta">of $200k goal</div>
       </div>
-      <div class="stat-card">
+      <div class="stat-card" id="ovCard3">
         <div class="stat-label">Open Invoices</div>
         <div class="stat-value amber">25</div>
         <div class="stat-meta">Needs PO — FMCNA</div>
       </div>
-      <div class="stat-card">
+      <div class="stat-card" id="ovCard4">
         <div class="stat-label">Jobs This Week</div>
         <div class="stat-value red">7</div>
         <div class="stat-meta">Scheduled</div>
       </div>
     </div>
     <div class="goal-bar-wrap">
-      <span class="goal-label">Nov Goal</span>
-      <div class="goal-track"><div class="goal-fill" style="width:2.6%"></div></div>
-      <span class="goal-pct">2.6%</span>
-      <span class="goal-amt">$5,250 / $200,000</span>
+      <span class="goal-label" id="ovGoalLabel">Nov Goal</span>
+      <div class="goal-track"><div class="goal-fill" id="ovGoalFill" style="width:2.6%"></div></div>
+      <span class="goal-pct" id="ovGoalPct">2.6%</span>
+      <span class="goal-amt" id="ovGoalAmt">$5,250 / $200,000</span>
     </div>
     <div class="ov-grid">
       <div class="card">
@@ -137,7 +137,7 @@
           <span class="card-title">Jobs by Client</span>
         </div>
         <div class="card-body">
-          <div class="ov-list">
+          <div class="ov-list" id="ovClients">
             <div class="ov-item">
               <span class="ov-item-label" style="color:var(--accent);font-weight:600">FMCNA</span>
               <div class="ov-bar-wrap"><div class="ov-bar" style="width:72%;background:var(--accent)"></div></div>
@@ -159,7 +159,7 @@
       <div class="card">
         <div class="card-head"><span class="card-title">Status Breakdown</span></div>
         <div class="card-body">
-          <div class="ov-list">
+          <div class="ov-list" id="ovStatuses">
             <div class="ov-item">
               <span class="ov-item-label">Paid / Closed</span>
               <div class="ov-bar-wrap"><div class="ov-bar" style="width:60%;background:var(--green)"></div></div>
@@ -186,7 +186,7 @@
       <div class="card">
         <div class="card-head"><span class="card-title">Recent Activity</span></div>
         <div class="card-body" style="padding:10px 16px">
-          <div class="activity-list">
+          <div class="activity-list" id="ovActivity">
             <div class="activity-item">
               <div class="activity-dot" style="background:var(--green)"></div>
               <div class="activity-text"><strong>INV-02865</strong> — Jacksonville, FL 3107 marked Paid</div>
@@ -227,7 +227,7 @@
   <div class="page-body">
     <div class="page-header">
       <div>
-        <div class="page-title">Schedule</div>
+        <div class="page-title">Schedule <span class="stub-chip">placeholder data</span></div>
         <div class="page-sub">Upcoming jobs &amp; dispatch — Week of Nov 10, 2026</div>
       </div>
       <div class="chip">7 jobs this week</div>
@@ -450,7 +450,11 @@
       </div>
     </div>
 
-    <!-- ── ACTIVE WORK METRICS ── -->
+    <!-- ── ACTIVE WORK METRICS ── (not yet wired: techs/scheduling aren't
+         QBO data, and the counts here don't read JOBS yet) -->
+    <div style="max-width:1300px;margin:18px auto -8px;padding:0 16px">
+      <span class="stub-chip">placeholder data</span>
+    </div>
     <div class="exec-row">
       <div class="exec-metric">
         <div class="exec-metric-label">Jobs In Progress</div>
@@ -541,7 +545,7 @@
   <div class="page-body">
     <div class="page-header">
       <div>
-        <div class="page-title">Areas</div>
+        <div class="page-title">Areas <span class="stub-chip">placeholder data</span></div>
         <div class="page-sub">Region breakdown by area manager — FMCNA &amp; Lumen</div>
       </div>
       <div class="chip">Nov 2026</div>
@@ -558,7 +562,7 @@
   <div class="page-body">
     <div class="page-header">
       <div>
-        <div class="page-title">Billage</div>
+        <div class="page-title">Billage <span class="stub-chip">placeholder data</span></div>
         <div class="page-sub">Sub-contractor billing reconciliation — cost vs. billed tracking</div>
       </div>
       <div class="chip">Statement 10.20</div>
@@ -640,7 +644,7 @@
   <div class="page-body">
     <div class="page-header">
       <div>
-        <div class="page-title">Workboard</div>
+        <div class="page-title">Workboard <span class="stub-chip">placeholder data</span></div>
         <div class="page-sub">FMCNA — Invoice Needs Adjusted · PO chase tracker</div>
       </div>
     </div>
@@ -675,7 +679,7 @@
   <div class="detail-panels" id="detailPanels"></div>
   <div class="detail-notes">
     <div class="card">
-      <div class="card-head"><span class="card-title">Job Timeline</span></div>
+      <div class="card-head"><span class="card-title">Job Timeline</span> <span class="stub-chip">partial — QB history TBD</span></div>
       <div class="card-body" style="padding:0 16px">
         <div class="timeline" id="detailTimeline"></div>
       </div>
@@ -687,6 +691,7 @@
 
 <script src="j2auth.js"></script>
 <script src="scripts/data.js"></script>
+<script src="scripts/live.js"></script>
 <script src="scripts/app.js"></script>
 <script src="scripts/tracker.js"></script>
 <script src="scripts/areas.js"></script>
