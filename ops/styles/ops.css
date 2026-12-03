@@ -884,3 +884,42 @@ select.ve-input { cursor: pointer; }
   vertical-align: 2px;
   white-space: nowrap;
 }
+
+/* ── "soon" treatment for wholly-unwired tabs (Schedule, Areas, Billage,
+   Workboard). Two parts: a tiny badge on the nav link, and a dimming veil
+   over the page with a centered notice. The veil ignores pointer events on
+   purpose — the placeholder UI stays clickable for demos; it just can't be
+   mistaken for live data. Remove .stub from a page (and its nav badge) as
+   it gets wired. ── */
+.nav-soon {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-left: 3px;
+  vertical-align: super;
+}
+.page.stub { position: relative; }
+.page.stub .page-body,
+.page.stub > *:not(.stub-veil) { opacity: 0.55; filter: saturate(0.55); }
+.page.stub::before {
+  content: "SOON — placeholder data, not yet wired to QuickBooks";
+  position: sticky;
+  top: 70px;   /* clears the 58px topnav */
+  z-index: 40;
+  display: block;
+  width: fit-content;
+  margin: 12px auto -34px;
+  padding: 6px 16px;
+  border: 1px dashed var(--amber);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--amber);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  box-shadow: 0 2px 10px rgba(15,30,60,0.10);
+  pointer-events: none;
+}
