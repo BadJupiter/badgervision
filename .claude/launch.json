@@ -4,7 +4,7 @@
     {
       "name": "ops",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8099", "-d", "ops"],
+      "runtimeArgs": ["-m", "http.server", "8099", "-d", "/Users/sam/invicta-ops"],
       "port": 8099
     }
   ]

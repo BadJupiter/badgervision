@@ -1,0 +1,8 @@
+# Local dev config — points j2auth at a local API server; absent in production
+local.json
+
+# Real QBO exports / dumps — financial data; anything committed here is
+# served publicly at the Pages site URL
+sample data/
+
+.DS_Store
